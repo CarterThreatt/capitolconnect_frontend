@@ -113,7 +113,7 @@ const MonumentDialog = (props) => {
 
             <img className="monument-dialog-image" src={API_URL + "/images/" + monument.img_name} alt={monument.img_alt} />
 
-            {monument.badges && (
+            {monument.badges && monument.badges.length > 0 && (
                 <div className="monument-dialog-badges">
                     {monument.badges.map((badge) => (
                         <Badge key={badge} text={badge} />
