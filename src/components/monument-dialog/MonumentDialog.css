@@ -36,6 +36,71 @@
     margin: 20px 0 0;
 }
 
+/* the message that says an edit or a delete worked (or did not) */
+.monument-dialog-result {
+    margin-bottom: 18px;
+}
+
+.monument-dialog-result .form-result {
+    min-width: 0;
+}
+
+/* Edit and Delete sit in a row under the details */
+.monument-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e3e3e3;
+}
+
+.monument-dialog-actions .button {
+    padding: 12px 28px;
+    font-size: 1em;
+}
+
+.monument-dialog-actions .button:disabled,
+.monument-dialog-secondary:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* the outline buttons: Delete, Keep It */
+.monument-dialog-secondary {
+    padding: 11px 24px;
+    border: 1.5px solid var(--navy);
+    background: none;
+    color: var(--navy);
+    font-family: var(--font-sans);
+    font-size: 1em;
+    cursor: pointer;
+}
+
+.monument-dialog-secondary:hover {
+    border-color: var(--maroon);
+    color: var(--maroon);
+}
+
+/* the Delete buttons are maroon so they look different from Edit */
+.monument-dialog-delete {
+    border-color: var(--maroon);
+    color: var(--maroon);
+}
+
+.monument-dialog-delete:hover {
+    background-color: var(--maroon);
+    color: #ffffff;
+}
+
+.monument-dialog-actions .monument-dialog-delete-yes {
+    background-color: var(--maroon);
+}
+
+.monument-dialog-actions .monument-dialog-delete-yes:hover {
+    background-color: var(--navy);
+}
+
 @media (min-width: 1000px) {
 
     .monument-dialog-image {

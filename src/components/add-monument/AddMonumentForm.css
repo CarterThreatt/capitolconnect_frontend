@@ -32,3 +32,24 @@
         flex: 1;
     }
 }
+
+/* the Cancel button next to Save Changes, a plain outline so Save is the main button */
+.add-monument-form .add-monument-cancel {
+    padding: 11px 24px;
+    border: 1.5px solid var(--navy);
+    background: none;
+    color: var(--navy);
+    font-family: var(--font-sans);
+    font-size: 1em;
+    cursor: pointer;
+}
+
+.add-monument-form .add-monument-cancel:hover {
+    border-color: var(--maroon);
+    color: var(--maroon);
+}
+
+.add-monument-form .add-monument-cancel:disabled {
+    opacity: 0.6;
+    cursor: default;
+}

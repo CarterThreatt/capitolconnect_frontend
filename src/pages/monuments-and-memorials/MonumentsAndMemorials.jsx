@@ -49,6 +49,17 @@ const MonumentsAndMemorials = () => {
         setMonuments((monuments) => [...monuments, newMonument]);
     };
 
+    // the dialog calls this when the server edited a stop: swap it into the list and into the open dialog
+    const editMonument = (editedMonument) => {
+        setMonuments((monuments) => monuments.map((monument) => (monument._id == editedMonument._id ? editedMonument : monument)));
+        setSelected(editedMonument);
+    };
+
+    // the dialog calls this when the server deleted a stop: take it out of the list
+    const deleteMonument = (id) => {
+        setMonuments((monuments) => monuments.filter((monument) => monument._id != id));
+    };
+
     // the monuments that match the button that is picked in the filter bar
     const shown = monuments.filter((monument) => filter == "all" || (monument.filters || []).includes(filter));
     const startHere = shown.filter((monument) => monument.section == "start-here");
@@ -89,7 +100,7 @@ const MonumentsAndMemorials = () => {
                     {startHere.length == 0 ? (
                         <p className="no-results">None of the four match this filter. Look in The Rest of The District below.</p>
                     ) : (
-                        <Slideshow key={filter}>
+                        <Slideshow key={filter + "-" + startHere.length}>
                             {startHere.map((monument) => (
                                 <FeatureCard
                                     key={monument._id}
@@ -151,7 +162,13 @@ const MonumentsAndMemorials = () => {
 
             {showDialog && <AddMonumentDialog closeDialog={() => setShowDialog(false)} onAdded={addMonument} />}
 
-            {selected && <MonumentDialog monument={selected} closeDialog={() => setSelected(null)} />}
+            {selected && (
+                <MonumentDialog
+                    monument={selected}
+                    closeDialog={() => setSelected(null)}
+                    onEdited={editMonument}
+                    onDeleted={deleteMonument} />
+            )}
 
             <section id="map-section" className="content-section content-section-alt">
                 <SectionHeading title="Find every stop on the map" />

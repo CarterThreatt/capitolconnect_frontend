@@ -6,7 +6,7 @@ import { API_URL } from "../../config";
 import FormField from "../contact-form/FormField";
 import FormResult from "../contact-form/FormResult";
 import ImagePicker from "./ImagePicker";
-import validateMonument, { categories } from "./validateMonument";
+import validateMonument, { categories, serverMessage } from "./validateMonument";
 
 const emptyValues = {
     name: "",
@@ -17,8 +17,23 @@ const emptyValues = {
     description: ""
 };
 
+// One form for adding a stop and for editing one. When a monument is passed in, the form starts
+// with its values and sends a PUT. Without one it starts empty and sends a POST.
 const AddMonumentForm = (props) => {
-    const [values, setValues] = useState(emptyValues);
+    const editing = props.monument != null;
+
+    const startValues = editing
+        ? {
+            name: props.monument.name || "",
+            category: props.monument.category || "",
+            hours: props.monument.hours || "",
+            time_needed: props.monument.time_needed || "",
+            tickets: props.monument.tickets || "",
+            description: props.monument.description || ""
+        }
+        : emptyValues;
+
+    const [values, setValues] = useState(startValues);
     const [file, setFile] = useState(null);
     const [errors, setErrors] = useState({});
     const [sending, setSending] = useState(false);
@@ -42,7 +57,8 @@ const AddMonumentForm = (props) => {
         e.preventDefault();
 
         // check everything on this page first, the server checks again with Joi - in class
-        const foundErrors = validateMonument(values, file);
+        // (a new stop needs a photo, an edited stop keeps its old photo if no new one is picked)
+        const foundErrors = validateMonument(values, file, !editing);
         setErrors(foundErrors);
 
         if (Object.keys(foundErrors).length > 0) {
@@ -53,7 +69,7 @@ const AddMonumentForm = (props) => {
 
         setSending(true);
         setResultType("pending");
-        setResultText("Adding the stop...");
+        setResultText(editing ? "Saving the changes..." : "Adding the stop...");
 
         const formData = new FormData();
         formData.append("name", values.name.trim());
@@ -62,27 +78,35 @@ const AddMonumentForm = (props) => {
         formData.append("time_needed", values.time_needed.trim());
         formData.append("tickets", values.tickets.trim());
         formData.append("description", values.description.trim());
-        formData.append("image", file);
+        if (file) {
+            formData.append("image", file);
+        }
 
         try {
-            // the server answers with the new stop (it has the _id and the img_name)
-            const response = await axios.post(API_URL + "/api/monuments", formData);
+            if (editing) {
+                // the server answers 200 with the edited stop
+                const response = await axios.put(API_URL + "/api/monuments/" + props.monument._id, formData);
 
-            props.onAdded(response.data);
-            setResultType("success");
-            setResultText("Thank you! " + values.name.trim() + " was added to The Rest of The District above.");
-            setValues(emptyValues);
-            setFile(null);
-            setPickerNumber(pickerNumber + 1);
+                if (response.status == 200) {
+                    // the page swaps the edited stop into the list, no refresh needed
+                    props.onSaved(response.data);
+                    return;
+                }
+            } else {
+                // the server answers with the new stop (it has the _id and the img_name)
+                const response = await axios.post(API_URL + "/api/monuments", formData);
+
+                props.onAdded(response.data);
+                setResultType("success");
+                setResultText("Thank you! " + values.name.trim() + " was added to The Rest of The District above.");
+                setValues(emptyValues);
+                setFile(null);
+                setPickerNumber(pickerNumber + 1);
+            }
         } catch (error) {
             setResultType("error");
-            const message = error.response && error.response.data;
-            if (typeof message == "string" && message.length > 0 && message.length < 200 && !message.includes("<")) {
-                // the short Joi message from the server (an html error page is not shown)
-                setResultText("The server said no: " + message);
-            } else {
-                setResultText("Sorry, the stop could not be added. Please try again.");
-            }
+            // the short Joi message from the server is shown (an html error page is not)
+            setResultText(serverMessage(error, editing ? "Sorry, the changes could not be saved. Please try again." : "Sorry, the stop could not be added. Please try again."));
         }
 
         setSending(false);
@@ -104,10 +128,16 @@ const AddMonumentForm = (props) => {
 
             <FormField label="Description" name="description" type="textarea" rows="4" value={values.description} error={errors.description} onChange={changeValue} />
 
-            <ImagePicker key={pickerNumber} label="Photo" error={errors.img} onPick={pickFile} />
+            <ImagePicker
+                key={pickerNumber}
+                label="Photo"
+                error={errors.img}
+                onPick={pickFile}
+                currentSrc={editing ? API_URL + "/images/" + props.monument.img_name : ""} />
 
             <div className="add-monument-actions">
-                <button type="submit" className="button add-monument-submit" disabled={sending}>Add This Stop</button>
+                <button type="submit" className="button add-monument-submit" disabled={sending}>{editing ? "Save Changes" : "Add This Stop"}</button>
+                {editing && <button type="button" className="add-monument-cancel" disabled={sending} onClick={props.onCancel}>Cancel</button>}
                 <FormResult type={resultType} text={resultText} />
             </div>
         </form>

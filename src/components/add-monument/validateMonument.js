@@ -5,7 +5,18 @@ export const maxImageSize = 2 * 1024 * 1024;
 export const imageTypes = ["image/jpeg", "image/png"];
 
 
-const validateMonument = (values, file) => {
+// Turns a failed request into the sentence to show the user. Only a short plain message from
+// the server (like the Joi message) is shown, an html error page is not.
+export const serverMessage = (error, fallback) => {
+    const message = error.response && error.response.data;
+    if (typeof message == "string" && message.length > 0 && message.length < 200 && !message.includes("<")) {
+        return "The server said no: " + message;
+    }
+    return fallback;
+};
+
+// photoRequired is true when adding a stop. When editing, the old photo is kept unless a new one is picked.
+const validateMonument = (values, file, photoRequired) => {
     const errors = {};
 
     const checkText = (field, label, min, max) => {
@@ -31,7 +42,9 @@ const validateMonument = (values, file) => {
     }
 
     if (!file) {
-        errors.img = "Add a photo of the stop.";
+        if (photoRequired) {
+            errors.img = "Add a photo of the stop.";
+        }
     } else if (!imageTypes.includes(file.type)) {
         errors.img = "The photo must be a JPG or a PNG.";
     } else if (file.size > maxImageSize) {
