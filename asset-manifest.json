@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/capitolconnect_frontend/static/css/main.a0deb5d1.css",
-    "main.js": "/capitolconnect_frontend/static/js/main.cba23158.js",
+    "main.js": "/capitolconnect_frontend/static/js/main.38008988.js",
     "static/media/walking-map.png": "/capitolconnect_frontend/static/media/walking-map.62990b38ceb2fec9196e.png",
     "static/media/hero.jpg": "/capitolconnect_frontend/static/media/hero.f8bf5082678cb20295ba.jpg",
     "static/media/smithsonian-castle.jpg": "/capitolconnect_frontend/static/media/smithsonian-castle.e2ab392b0b52f8ef2bb4.jpg",
@@ -22,10 +22,10 @@
     "static/media/capitol_icon.png": "/capitolconnect_frontend/static/media/capitol_icon.9f39eda513670381be05.png",
     "index.html": "/capitolconnect_frontend/index.html",
     "main.a0deb5d1.css.map": "/capitolconnect_frontend/static/css/main.a0deb5d1.css.map",
-    "main.cba23158.js.map": "/capitolconnect_frontend/static/js/main.cba23158.js.map"
+    "main.38008988.js.map": "/capitolconnect_frontend/static/js/main.38008988.js.map"
   },
   "entrypoints": [
     "static/css/main.a0deb5d1.css",
-    "static/js/main.cba23158.js"
+    "static/js/main.38008988.js"
   ]
 }
